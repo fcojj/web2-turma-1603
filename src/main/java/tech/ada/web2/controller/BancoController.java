@@ -3,6 +3,7 @@ package tech.ada.web2.controller;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,16 +19,15 @@ import tech.ada.web2.service.BancoService;
 @RequiredArgsConstructor
 public class BancoController {
 
-    //@Autowired
     private final BancoService service;
 
-    /*public BancoController(BancoService service) {
-        this.service = service;
-    }*/
 
     @GetMapping()
-    public List<BancoResponseDto> getBancos(@RequestParam(required = false) String nome) {
-        return service.getBancos(nome);
+    public List<BancoResponseDto> getBancos(@RequestParam(required = false) String nome,
+                                            @RequestParam(required = false, defaultValue = "0") Integer pagina,
+                                            @RequestParam(required = false, defaultValue = "2") Integer quantidadeItensPorPagina) {
+        //return service.getBancos(nome);
+        return service.getBancosPaginado(nome, pagina, quantidadeItensPorPagina).getResultados();
     }
 
   /*  @GetMapping("/{id}")
@@ -44,11 +44,8 @@ public class BancoController {
     @PostMapping()
     public ResponseEntity<BancoResponseDto> criarBanco(@RequestBody BancoRequestDto banco){
 
-        //Banco novoBanco = new Banco(banco.getNome(), banco.getIspb());
-        //bancos.add(novoBanco);
-
-        //return new ResponseEntity<>(novoBanco, HttpStatus.CREATED);
-        return null;
+        var bancoSaved = service.save(banco);
+        return new ResponseEntity<>(bancoSaved, HttpStatus.CREATED);
     }
 
     /*@DeleteMapping("/{id}")

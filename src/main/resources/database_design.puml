@@ -1,0 +1,40 @@
+@startuml
+!theme plain
+skinparam Linetype ortho
+
+entity "banco" as banco {
+  * **id** : int <<PK>>
+  --
+  * nome : varchar
+  * ispb : varchar(8) <<unique>>
+  --
+  * **endereco_sede_id** : int <<FK>>
+}
+
+entity "endereco_sede" as endereco {
+  * **id** : int <<PK>>
+  --
+  logradouro : varchar
+}
+
+entity "agencia" as agencia {
+  * **id** : int <<PK>>
+  --
+  * numero : int
+  --
+  * **endereco_sede_id** : int <<FK>>
+  * **banco_id** : int <<FK>>
+}
+
+' Relacionamentos baseados no JPA informado:
+
+' 1:1 entre Banco e Endereço Sede (FK no Banco)
+banco ||--|| endereco : "possui sede em"
+
+' 1:1 entre Agencia e Endereço Sede (FK na Agencia)
+agencia ||--|| endereco : "localizada em"
+
+' N:1 entre Agencia e Banco (FK na Agencia)
+agencia }|--|| banco : "pertence a"
+
+@enduml

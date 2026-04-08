@@ -1,0 +1,35 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class BancoEntity {
+    - id : int
+    - nome : String
+    - ispb : String
+    - enderecoSede : EnderecoSedeEntity
+    - agencias : List<AgenciaEntity>
+}
+
+class EnderecoSedeEntity {
+    - id : int
+    - logradouro : String
+    - banco : BancoEntity
+}
+
+class AgenciaEntity {
+    - id : int
+    - numero : int
+    - enderecoSede : EnderecoSedeEntity
+    - banco : BancoEntity
+}
+
+' 1:1 Bidirecional (Ambos se conhecem no código)
+BancoEntity "1" <-> "1" EnderecoSedeEntity : "sede"
+
+' 1:N Bidirecional (Banco tem lista, Agencia tem atributo banco)
+BancoEntity "1" <-> "0..*" AgenciaEntity : "possui"
+
+' 1:1 Unidirecional (Seta apenas para um lado)
+' A Agencia conhece o Endereço, mas o Endereço não tem o atributo 'agencia'
+AgenciaEntity "0..*" -> "1" EnderecoSedeEntity : "localizada em"
+
+@enduml
