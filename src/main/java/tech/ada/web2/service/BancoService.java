@@ -1,16 +1,22 @@
 package tech.ada.web2.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import tech.ada.web2.controller.BancoRequestDto;
 import tech.ada.web2.controller.BancoResponseDtoPaginado;
 import tech.ada.web2.dto.BancoResponseDto;
 import tech.ada.web2.entity.BancoEntity;
 import tech.ada.web2.repository.BancoRepository;
 
+import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.List;
 
 @Service
@@ -18,6 +24,7 @@ import java.util.List;
 public class BancoService {
 
     private final BancoRepository repository;
+    private final List<BancoEntity> bancosLoad;
 
     public List<BancoResponseDto> getBancos(String nome) {
         List<BancoEntity> listaDeBancosDb;
@@ -34,6 +41,7 @@ public class BancoService {
 
     }
 
+    @Cacheable("bancoComPaginacao")
     public BancoResponseDtoPaginado getBancosPaginado(String nome, Integer pagina, Integer quantidadeItensPorPagina) {
         //cria um objeto pageable para fazer a paginação
         Pageable pageable = PageRequest.of(pagina, quantidadeItensPorPagina, Sort.by("id").ascending().and(Sort.by("nome")));
@@ -57,14 +65,21 @@ public class BancoService {
 
     }
 
+    //@CachePut(value = "bancoComPaginacao", key = "#result.id")
+    @CacheEvict(value = "bancoComPaginacao", allEntries = true)
     public BancoResponseDto save(BancoRequestDto bancoRequestDto) {
-        BancoEntity bancoEntity = new BancoEntity();
-        bancoEntity.setNome(bancoRequestDto.getNome());
-        bancoEntity.setIspb(bancoRequestDto.getIspb());
 
-        BancoEntity bancoSaved = repository.save(bancoEntity);
+            BancoEntity bancoEntity = new BancoEntity();
+            bancoEntity.setNome(bancoRequestDto.getNome());
+            bancoEntity.setIspb(bancoRequestDto.getIspb());
+            BancoEntity bancoSaved = repository.save(bancoEntity);
 
-        return new BancoResponseDto(bancoSaved.getId(), bancoSaved.getNome(), bancoSaved.getIspb());
+            return new BancoResponseDto(bancoSaved.getId(), bancoSaved.getNome(), bancoSaved.getIspb());
+
     }
 
+    public void loadBancosByBean() {
+
+        repository.saveAll(bancosLoad);
+    }
 }

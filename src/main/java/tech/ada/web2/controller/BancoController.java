@@ -1,31 +1,35 @@
 package tech.ada.web2.controller;
 
 
-import java.util.List;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import tech.ada.web2.dto.BancoResponseDto;
 import tech.ada.web2.service.BancoService;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/bancos")
 @RequiredArgsConstructor
+@Slf4j
 public class BancoController {
 
     private final BancoService service;
+    private final String meuPrimeiroBean;
 
 
     @GetMapping()
     public List<BancoResponseDto> getBancos(@RequestParam(required = false) String nome,
                                             @RequestParam(required = false, defaultValue = "0") Integer pagina,
                                             @RequestParam(required = false, defaultValue = "2") Integer quantidadeItensPorPagina) {
+
+
+
+
         //return service.getBancos(nome);
         return service.getBancosPaginado(nome, pagina, quantidadeItensPorPagina).getResultados();
     }
@@ -42,7 +46,9 @@ public class BancoController {
     }*/
 
     @PostMapping()
-    public ResponseEntity<BancoResponseDto> criarBanco(@RequestBody BancoRequestDto banco){
+    public ResponseEntity<BancoResponseDto> criarBanco(@RequestBody @Valid BancoRequestDto banco){
+
+        log.info(meuPrimeiroBean);
 
         var bancoSaved = service.save(banco);
         return new ResponseEntity<>(bancoSaved, HttpStatus.CREATED);
@@ -90,4 +96,12 @@ public class BancoController {
                      })
                      .orElse(ResponseEntity.notFound().build());
     }*/
+
+    @PostMapping("/load-by-bean")
+    public ResponseEntity<Void> loadBancosByBean(){
+
+        service.loadBancosByBean();
+
+        return ResponseEntity.noContent().build();
+    }
 }

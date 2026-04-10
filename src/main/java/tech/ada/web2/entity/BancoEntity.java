@@ -2,6 +2,7 @@ package tech.ada.web2.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -12,6 +13,7 @@ import java.util.List;
 @NoArgsConstructor
 @Entity
 @Table(name = "banco")
+@Builder
 public class BancoEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
