@@ -9,8 +9,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import tech.ada.web2.client.BrasilApiClient;
 import tech.ada.web2.controller.BancoRequestDto;
 import tech.ada.web2.controller.BancoResponseDtoPaginado;
+import tech.ada.web2.dto.BancoBrasilApiDto;
 import tech.ada.web2.dto.BancoResponseDto;
 import tech.ada.web2.entity.BancoEntity;
 import tech.ada.web2.repository.BancoRepository;
@@ -25,6 +27,7 @@ public class BancoService {
 
     private final BancoRepository repository;
     private final List<BancoEntity> bancosLoad;
+    private final BrasilApiClient brasilApiClient;
 
     public List<BancoResponseDto> getBancos(String nome) {
         List<BancoEntity> listaDeBancosDb;
@@ -82,4 +85,17 @@ public class BancoService {
 
         repository.saveAll(bancosLoad);
     }
+
+    @Cacheable("importBancos")
+    public void carregaBancosFromBrasilApi(){
+
+        List<BancoBrasilApiDto> bancosBrasilApi = brasilApiClient.getBancos();
+
+        List<BancoEntity> bancoEntities = bancosBrasilApi.stream()
+                                                         .map(banco -> BancoEntity.builder().ispb(banco.getIspb()).nome(banco.getName()).build())
+                                                         .toList();
+
+        repository.saveAll(bancoEntities);
+    }
+
 }

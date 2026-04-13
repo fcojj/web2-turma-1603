@@ -104,4 +104,10 @@ public class BancoController {
 
         return ResponseEntity.noContent().build();
     }
+
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PostMapping("/load-by-external-api")
+    public void loadBancosByExternalApi(){
+        service.carregaBancosFromBrasilApi();
+    }
 }
