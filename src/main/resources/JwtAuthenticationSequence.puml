@@ -1,0 +1,23 @@
+@startuml
+actor User
+participant "AuthController" as AC
+participant "AuthenticationManager" as AM
+participant "UserDetailsService" as UDS
+participant "Jwts (Token Generator)" as JWT
+participant "SecurityFilterChain" as SFC
+
+User -> AC : POST /auth/login (username, password)
+AC -> AM : authenticate(username, password)
+AM -> UDS : loadUserByUsername(username)
+UDS -> AM : Return user details
+AM -> AC : Authentication success
+AC -> JWT : Generate JWT token
+JWT -> AC : Return JWT token
+AC -> User : Respond with JWT token
+
+User -> SFC : GET /protected (Authorization: Bearer Token)
+SFC -> JWT : Validate token
+JWT -> SFC : Token valid
+SFC -> User : Allow access
+
+@enduml

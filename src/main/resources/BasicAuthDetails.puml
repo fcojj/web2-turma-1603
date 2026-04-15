@@ -1,0 +1,33 @@
+@startuml
+autonumber
+
+actor Client
+participant "BasicAuthenticationFilter" as BasicFilter
+participant "AuthenticationManager" as AuthManager
+participant "DaoAuthenticationProvider" as AuthProvider
+participant "UserDetailsService" as UserDetails
+participant "PasswordEncoder" as PasswordEncoder
+participant "SecurityContext" as SecurityContext
+participant "Controller" as Controller
+
+Client -> BasicFilter : HTTP Request (Authorization: Basic ...)
+BasicFilter -> AuthManager : authenticate(credentials)
+AuthManager -> AuthProvider : authenticate(credentials)
+AuthProvider -> UserDetails : loadUserByUsername(username)
+UserDetails --> AuthProvider : Retorna UserDetails
+AuthProvider -> PasswordEncoder : matches(rawPassword, encodedPassword)
+PasswordEncoder --> AuthProvider : Retorna resultado (true/false)
+
+alt Senha válida
+    AuthProvider --> AuthManager : Retorna Authentication
+    AuthManager --> BasicFilter : Retorna Authentication
+    BasicFilter -> SecurityContext : Atualiza SecurityContext
+    BasicFilter -> Controller : Envia requisição autenticada
+    Controller --> Client : Retorna resposta HTTP (200 OK)
+else Senha inválida
+    AuthProvider --> AuthManager : Retorna erro
+    AuthManager --> BasicFilter : Lança AuthenticationException
+    BasicFilter --> Client : Retorna erro HTTP 401 (Unauthorized)
+end
+
+@enduml

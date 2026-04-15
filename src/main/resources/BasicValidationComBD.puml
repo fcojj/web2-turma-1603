@@ -1,0 +1,25 @@
+@startuml
+participant "Client" as C
+participant "SecurityFilterChain" as SFC
+participant "AuthenticationManager" as AM
+participant "DaoAuthenticationProvider" as DAP
+participant "UserDetailsService" as UDS
+participant "UserRepository" as UR
+participant "BCryptPasswordEncoder" as BPE
+participant "ProtectedResource" as PR
+
+C -> SFC : HTTP Request (Authorization: Basic)
+SFC -> AM : Valida credenciais e delega autenticação
+AM -> DAP : Passa para o provedor de autenticação
+DAP -> UDS : Busca usuário no banco
+UDS -> UR : Consulta usuário por username
+UR -> UDS : Retorna usuário com senha criptografada
+UDS -> DAP : Retorna usuário encontrado
+DAP -> BPE : Verifica senha (matches(rawPassword, encodedPassword))
+BPE -> DAP : Confirma senha correta
+DAP -> AM : Usuário autenticado
+AM -> SFC : Permissão concedida
+SFC -> PR : Acessa recurso protegido
+PR -> SFC : Retorna resposta (200 OK)
+SFC -> C : Resposta HTTP (200 OK ou erro)
+@enduml

@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import tech.ada.web2.dto.BancoResponseDto;
 import tech.ada.web2.service.BancoService;
@@ -22,8 +23,9 @@ public class BancoController {
     private final String meuPrimeiroBean;
 
 
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     @GetMapping()
-    public List<BancoResponseDto> getBancos(@RequestParam(required = false) String nome,
+    public BancoResponseDtoPaginado getBancos(@RequestParam(required = false) String nome,
                                             @RequestParam(required = false, defaultValue = "0") Integer pagina,
                                             @RequestParam(required = false, defaultValue = "2") Integer quantidadeItensPorPagina) {
 
@@ -31,7 +33,7 @@ public class BancoController {
 
 
         //return service.getBancos(nome);
-        return service.getBancosPaginado(nome, pagina, quantidadeItensPorPagina).getResultados();
+        return service.getBancosPaginado(nome, pagina, quantidadeItensPorPagina);
     }
 
   /*  @GetMapping("/{id}")
@@ -45,6 +47,7 @@ public class BancoController {
         return ResponseEntity.notFound().build();
     }*/
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping()
     public ResponseEntity<BancoResponseDto> criarBanco(@RequestBody @Valid BancoRequestDto banco){
 
